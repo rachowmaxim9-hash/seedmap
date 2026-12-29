@@ -95,7 +95,7 @@ final class WorldModel {
                 else if ((z & 1) == 1) px[z * size + x] = px[(z - 1) * size + x];
                 else px[z * size + x] = endHeight(bx, bz) > 0 ? 0xFFDDDFA5 : 0xFF100B1C;
             } else {
-                px[z * size + x] = color(biome(bx, 64, bz).location().getPath());
+                px[z * size + x] = color(biome(bx, 64, bz).identifier().getPath());
             }
         }
         return px;

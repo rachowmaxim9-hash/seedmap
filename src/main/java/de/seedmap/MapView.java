@@ -6,13 +6,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 /** Zeichnet Karte und Symbole; fuer Grosskarte und Minimap gleich. */
 final class MapView {
     private static final int SIZE = 64;
-    private static final Map<String, ResourceLocation> TILES = new LinkedHashMap<>(128, 0.75f, true);
+    private static final Map<String, Identifier> TILES = new LinkedHashMap<>(128, 0.75f, true);
     private static final Set<String> LOADING = new HashSet<>();
     private static int counter, generation;
 
@@ -35,7 +35,7 @@ final class MapView {
         if (m.ready()) {
             for (int tx = (int) Math.floor(minX / blocks); tx <= (int) Math.floor(maxX / blocks); tx++)
                 for (int tz = (int) Math.floor(minZ / blocks); tz <= (int) Math.floor(maxZ / blocks); tz++) {
-                    ResourceLocation id = tile(m, tx, tz, bpp);
+                    Identifier id = tile(m, tx, tz, bpp);
                     if (id == null) continue;
                     g.pose().pushMatrix();
                     g.pose().translate((float) (left + (tx * (double) blocks - minX) * scale), (float) (top + (tz * (double) blocks - minZ) * scale));
@@ -56,9 +56,9 @@ final class MapView {
         g.disableScissor();
     }
 
-    private static ResourceLocation tile(WorldModel m, int tx, int tz, int bpp) {
+    private static Identifier tile(WorldModel m, int tx, int tz, int bpp) {
         String key = m.seed + m.dim + bpp + ":" + tx + ":" + tz;
-        ResourceLocation id = TILES.get(key);
+        Identifier id = TILES.get(key);
         if (id != null || LOADING.size() >= 8 || !LOADING.add(key)) return id;
         int gen = generation;
         WorldModel.POOL.submit(() -> {
@@ -67,7 +67,7 @@ final class MapView {
                 if (gen != generation) return;
                 NativeImage img = new NativeImage(SIZE, SIZE, false);
                 for (int i = 0; i < px.length; i++) img.setPixel(i % SIZE, i / SIZE, px[i]);
-                ResourceLocation loc = ResourceLocation.fromNamespaceAndPath("seedmap", "tile/" + counter++);
+                Identifier loc = Identifier.fromNamespaceAndPath("seedmap", "tile/" + counter++);
                 Minecraft.getInstance().getTextureManager().register(loc, new DynamicTexture(loc::toString, img));
                 TILES.put(key, loc);
                 LOADING.remove(key);

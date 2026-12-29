@@ -11,7 +11,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
@@ -26,7 +26,7 @@ public class SeedMapMod implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         config = Config.load();
-        var category = KeyMapping.Category.register(ResourceLocation.fromNamespaceAndPath("seedmap", "main"));
+        var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("seedmap", "main"));
         openKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.seedmap.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, category));
 
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
@@ -39,7 +39,7 @@ public class SeedMapMod implements ClientModInitializer {
                 if (mc.level != null && mc.screen == null) mc.setScreen(new MapScreen());
             if (++ticks % 10 == 0) updateWaypoints(mc);
         });
-        HudElementRegistry.addLast(ResourceLocation.fromNamespaceAndPath("seedmap", "hud"), (g, delta) -> hud(g));
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("seedmap", "hud"), (g, delta) -> hud(g));
     }
 
     static String serverKey() {
@@ -58,7 +58,7 @@ public class SeedMapMod implements ClientModInitializer {
     }
 
     static String playerDim() {
-        return Minecraft.getInstance().level.dimension().location().getPath();
+        return Minecraft.getInstance().level.dimension().identifier().getPath();
     }
 
     private static void updateWaypoints(Minecraft mc) {
@@ -115,13 +115,13 @@ public class SeedMapMod implements ClientModInitializer {
     /** Projiziert die Wegpunkte selbst auf den Bildschirm. */
     private static void drawWaypoints(GuiGraphics g, Minecraft mc) {
         Camera cam = mc.gameRenderer.getMainCamera();
-        double yaw = Math.toRadians(cam.getYRot()), pitch = Math.toRadians(cam.getXRot());
+        double yaw = Math.toRadians(cam.yRot()), pitch = Math.toRadians(cam.xRot());
         Vec3 forward = new Vec3(-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
         Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
         Vec3 up = right.cross(forward);
         double focal = g.guiHeight() / 2.0 / Math.tan(Math.toRadians(mc.options.fov().get()) / 2);
         for (Waypoint w : waypoints) {
-            Vec3 d = new Vec3(w.x - cam.getPosition().x, 0, w.z - cam.getPosition().z);
+            Vec3 d = new Vec3(w.x - cam.position().x, 0, w.z - cam.position().z);
             double depth = d.dot(forward);
             if (depth < 0.1) continue;
             int x = (int) (g.guiWidth() / 2.0 + d.dot(right) / depth * focal);
