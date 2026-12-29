@@ -28,14 +28,14 @@ final class MapScreen extends Screen {
             centerZ = minecraft.player.getZ();
         }
         Config c = SeedMapMod.config;
-        button(4, 4, 52, "Oberwelt", () -> switchDim("overworld"));
+        button(4, 4, 52, "Overworld", () -> switchDim("overworld"));
         button(58, 4, 52, "Nether", () -> switchDim("the_nether"));
         button(112, 4, 52, "End", () -> switchDim("the_end"));
 
         if (minecraft.getSingleplayerServer() == null) {
             EditBox seed = new EditBox(font, 5, 27, 158, 16, Component.literal("Seed"));
             seed.setMaxLength(400);
-            seed.setHint(Component.literal("Seed oder Chunkbase-Link"));
+            seed.setHint(Component.literal("Seed or Chunkbase link"));
             if (SeedMapMod.seed() != null) seed.setValue(Long.toString(SeedMapMod.seed()));
             seed.setResponder(text -> {
                 Matcher m = Pattern.compile("(?:seed=|^\\s*)(-?\\d+)").matcher(text);
@@ -56,13 +56,13 @@ final class MapScreen extends Screen {
             button(134, y, 30, c.waypoints.contains(f) ? "§aWP" : "§7WP", () -> toggle(c.waypoints, f));
             y += 20;
         }
-        if (pages > 1) button(4, height - 92, 160, "Weitere (" + (page + 1) + "/" + pages + ")", () -> { page++; rebuildWidgets(); });
-        button(4, height - 70, 160, "Wegpunkt-Radius: " + c.waypointRadius, () -> {
+        if (pages > 1) button(4, height - 92, 160, "More (" + (page + 1) + "/" + pages + ")", () -> { page++; rebuildWidgets(); });
+        button(4, height - 70, 160, "Waypoint radius: " + c.waypointRadius, () -> {
             c.waypointRadius = c.waypointRadius >= 5000 ? 500 : c.waypointRadius + 500; changed(); });
-        button(4, height - 48, 160, "Besucht ab: " + c.visitRadius + " Blöcken", () -> {
+        button(4, height - 48, 160, "Visited within: " + c.visitRadius + " blocks", () -> {
             c.visitRadius = c.visitRadius >= 100 ? 20 : c.visitRadius + 10; changed(); });
-        button(4, height - 26, 78, "Minimap " + (c.minimap ? "an" : "aus"), () -> { c.minimap = !c.minimap; changed(); });
-        button(86, height - 26, 78, "WP zurück", () -> { c.visited.clear(); changed(); });
+        button(4, height - 26, 78, "Minimap " + (c.minimap ? "on" : "off"), () -> { c.minimap = !c.minimap; changed(); });
+        button(86, height - 26, 78, "Reset WP", () -> { c.visited.clear(); changed(); });
     }
 
     private void button(int x, int y, int w, String text, Runnable action) {
@@ -79,7 +79,12 @@ final class MapScreen extends Screen {
     }
 
     private <T> void toggle(java.util.Set<T> set, T value) {
-        if (!set.remove(value)) set.add(value);
+        if (!set.remove(value)) {
+            set.add(value);
+            // "End City" (all) and "with/without Ship" exclude each other to avoid duplicate icons
+            if (value == Feature.END_CITY) { set.remove(Feature.END_CITY_SHIP); set.remove(Feature.END_CITY_NO_SHIP); }
+            else if (value == Feature.END_CITY_SHIP || value == Feature.END_CITY_NO_SHIP) set.remove(Feature.END_CITY);
+        }
         changed();
     }
 
@@ -98,7 +103,7 @@ final class MapScreen extends Screen {
         Long seed = SeedMapMod.seed();
         if (seed == null) {
             g.fill(PANEL, 0, width, height, 0xFF202020);
-            g.drawCenteredString(font, "Bitte links den Seed eingeben", PANEL + w / 2, height / 2, 0xFFFFFFFF);
+            g.drawCenteredString(font, "Enter the seed on the left", PANEL + w / 2, height / 2, 0xFFFFFFFF);
         } else {
             MapView.draw(g, WorldModel.get(seed, dim), PANEL, 0, w, height, centerX, centerZ, scale);
             if (dim.equals(SeedMapMod.playerDim())) {

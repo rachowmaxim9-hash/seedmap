@@ -46,10 +46,10 @@ public class SeedMapMod implements ClientModInitializer {
         Minecraft mc = Minecraft.getInstance();
         if (mc.getSingleplayerServer() != null)
             return "sp:" + mc.getSingleplayerServer().getWorldData().getLevelName();
-        return mc.getCurrentServer() != null ? mc.getCurrentServer().ip : "unbekannt";
+        return mc.getCurrentServer() != null ? mc.getCurrentServer().ip : "unknown";
     }
 
-    /** Singleplayer: Seed automatisch. Server: selbst eingegeben (sonst null). */
+    /** Singleplayer: seed is automatic. Server: entered manually (otherwise null). */
     static Long seed() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.getSingleplayerServer() != null)
@@ -75,7 +75,7 @@ public class SeedMapMod implements ClientModInitializer {
             List<Waypoint> found = new ArrayList<>();
             for (int[] p : model.find(f, (int) px - r, (int) pz - r, (int) px + r, (int) pz + r)) {
                 double d = Math.hypot(p[0] - px, p[1] - pz);
-                String id = serverKey() + "|" + model.seed + "|" + f + "|" + p[0] + "|" + p[1];
+                String id = serverKey() + "|" + model.seed + "|" + (f.isEndCity() ? Feature.END_CITY : f) + "|" + p[0] + "|" + p[1];
                 if (d <= config.visitRadius) changed |= config.visited.add(id);
                 if (d <= r && !config.visited.contains(id)) found.add(new Waypoint(f, p[0], p[1], d, false));
             }
@@ -112,7 +112,7 @@ public class SeedMapMod implements ClientModInitializer {
         g.pose().popMatrix();
     }
 
-    /** Projiziert die Wegpunkte selbst auf den Bildschirm. */
+    /** Projects the waypoints onto the screen. */
     private static void drawWaypoints(GuiGraphics g, Minecraft mc) {
         Camera cam = mc.gameRenderer.getMainCamera();
         double yaw = Math.toRadians(cam.yRot()), pitch = Math.toRadians(cam.xRot());

@@ -9,7 +9,7 @@ import net.fabricmc.loader.api.FabricLoader;
 final class Config {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("seedmap.json");
 
-    Map<String, Long> seeds = new HashMap<>();      // pro Server
+    Map<String, Long> seeds = new HashMap<>();      // per server
     Set<Feature> show = new HashSet<>(List.of(Feature.END_CITY));
     Set<Feature> waypoints = new HashSet<>(List.of(Feature.END_CITY));
     Set<String> visited = new HashSet<>();

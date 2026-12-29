@@ -2,9 +2,9 @@ package de.seedmap;
 
 import java.util.Random;
 
-/** Minecrafts Platzierungsmathematik fuer Strukturen (ohne Minecraft-Klassen, daher einzeln testbar). */
+/** Minecraft's structure placement math (no Minecraft classes, so testable on its own). */
 final class Placement {
-    /** Kandidaten-Chunk {x, z} fuer die Region (rx, rz). */
+    /** Candidate chunk {x, z} for region (rx, rz). */
     static int[] candidate(long seed, int rx, int rz, int spacing, int separation, int salt, boolean triangular) {
         Random r = new Random(rx * 341873128712L + rz * 132897987541L + seed + salt);
         int n = spacing - separation;
@@ -20,7 +20,7 @@ final class Placement {
         return r;
     }
 
-    /** Aussenposten: nur jeder fuenfte Kandidat. */
+    /** Outposts: only every fifth candidate. */
     static boolean outpostRoll(long seed, int cx, int cz) {
         Random r = new Random((long) ((cx >> 4) ^ (cz >> 4) << 4) ^ seed);
         r.nextInt();

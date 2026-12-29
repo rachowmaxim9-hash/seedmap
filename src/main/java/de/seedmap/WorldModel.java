@@ -13,7 +13,7 @@ import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.*;
 import net.minecraft.world.level.levelgen.*;
 
-/** Berechnet eine Dimension aus dem Seed. */
+/** Computes one dimension from the seed. */
 final class WorldModel {
     static final ExecutorService POOL = Executors.newFixedThreadPool(2, r -> {
         Thread t = new Thread(r, "seedmap-worker");
@@ -83,14 +83,14 @@ final class WorldModel {
         return endGenerator.getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, LevelHeightAccessor.create(0, 256), random);
     }
 
-    /** ARGB-Pixel fuer eine Kachel; laeuft im Worker-Thread. */
+    /** ARGB pixels for one tile; runs on a worker thread. */
     int[] tile(int tx, int tz, int size, int bpp) {
         int[] px = new int[size * size];
         boolean end = dim.equals("the_end");
         for (int z = 0; z < size; z++) for (int x = 0; x < size; x++) {
             int bx = (tx * size + x) * bpp, bz = (tz * size + z) * bpp;
             if (end) {
-                // Hoehe nur fuer jeden 2. Pixel berechnen (spart Zeit)
+                // Compute height only for every 2nd pixel (saves time)
                 if ((x & 1) == 1) px[z * size + x] = px[z * size + x - 1];
                 else if ((z & 1) == 1) px[z * size + x] = px[(z - 1) * size + x];
                 else px[z * size + x] = endHeight(bx, bz) > 0 ? 0xFFDDDFA5 : 0xFF100B1C;
@@ -132,7 +132,7 @@ final class WorldModel {
         };
     }
 
-    /** Bekannte Strukturen im Rechteck; fehlende werden im Hintergrund berechnet. */
+    /** Known structures in the rectangle; missing ones are computed in the background. */
     List<int[]> find(Feature f, int minX, int minZ, int maxX, int maxZ) {
         List<int[]> out = new ArrayList<>();
         if (!ready) return out;
@@ -166,13 +166,17 @@ final class WorldModel {
         int cx = c[0], cz = c[1], x = cx * 16 + 8, z = cz * 16 + 8;
 
         if (f == Feature.FORTRESS || f == Feature.BASTION) {
-            // Festung (Gewicht 2) und Bastion (3) teilen sich die Plaetze
+            // Fortress (weight 2) and bastion (3) share the same spots
             boolean bastion = Placement.largeFeature(seed, cx, cz).nextInt(5) >= 2 && biomeOk(Feature.BASTION, x, z);
             if (bastion != (f == Feature.BASTION)) return Optional.empty();
         }
         if (f == Feature.OUTPOST && (!Placement.outpostRoll(seed, cx, cz) || nearVillage(cx, cz))) return Optional.empty();
         if (!biomeOk(f, x, z)) return Optional.empty();
-        if (f == Feature.END_CITY && !endCityHeightOk(cx, cz)) return Optional.empty();
+        if (f.isEndCity() && !endCityHeightOk(cx, cz)) return Optional.empty();
+        if (f == Feature.END_CITY_SHIP || f == Feature.END_CITY_NO_SHIP) {
+            boolean ship = EndCityShip.hasShip(seed, cx, cz, EndCitySizes.get());
+            if (ship != (f == Feature.END_CITY_SHIP)) return Optional.empty();
+        }
         return Optional.of(new int[] { x, z });
     }
 
@@ -186,7 +190,7 @@ final class WorldModel {
         return false;
     }
 
-    /** End Cities entstehen nur, wenn der Boden mindestens auf Y=60 liegt. */
+    /** End Cities only generate if the ground is at Y=60 or higher. */
     private boolean endCityHeightOk(int cx, int cz) {
         int rotation = Placement.largeFeature(seed, cx, cz).nextInt(4);
         int dx = rotation == 1 || rotation == 2 ? -5 : 5;

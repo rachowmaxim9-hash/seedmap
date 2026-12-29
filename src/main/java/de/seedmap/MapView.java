@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
-/** Zeichnet Karte und Symbole; fuer Grosskarte und Minimap gleich. */
+/** Draws map and icons; shared by the full map and the minimap. */
 final class MapView {
     private static final int SIZE = 64;
     private static final Map<String, Identifier> TILES = new LinkedHashMap<>(128, 0.75f, true);
@@ -23,7 +23,7 @@ final class MapView {
         generation++;
     }
 
-    /** scale = Bildschirmpixel pro Block. */
+    /** scale = screen pixels per block. */
     static void draw(GuiGraphics g, WorldModel m, int left, int top, int w, int h, double centerX, double centerZ, double scale) {
         g.enableScissor(left, top, left + w, top + h);
         g.fill(left, top, left + w, top + h, 0xFF202020);
@@ -45,7 +45,7 @@ final class MapView {
                     g.pose().popMatrix();
                 }
         } else {
-            g.drawString(Minecraft.getInstance().font, "Lade ...", left + 4, top + 4, 0xFFFFFFFF);
+            g.drawString(Minecraft.getInstance().font, "Loading ...", left + 4, top + 4, 0xFFFFFFFF);
         }
         for (Feature f : Feature.values()) {
             if (!f.dim.equals(m.dim) || !SeedMapMod.config.show.contains(f)) continue;
