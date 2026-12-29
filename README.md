@@ -1,20 +1,21 @@
-# SeedMap (Fabric, Minecraft 1.21.9 / 1.21.10)
+# SeedMap (Fabric, Minecraft 1.21.11)
 
-## Jar bauen (ohne Installation)
-1. Neues Repository auf github.com anlegen.
-2. Den gesamten Inhalt dieses Ordners hochladen, inklusive `.github` (versteckter Ordner).
-3. Tab "Actions" -> Lauf "build" -> Artefakt "seedmap-jar" herunterladen.
-4. Fabric Loader + Fabric API installieren, die Jar (ohne "-sources") in `.minecraft/mods` legen.
+## Building the jar (nothing to install)
+1. Create a new repository on github.com.
+2. Upload the entire contents of this folder, including `.github` (hidden folder).
+3. Tab "Actions" -> run "build" -> download the artifact "seedmap-jar".
+4. Install Fabric Loader + Fabric API and put the jar (not the "-sources" one) into `.minecraft/mods`.
 
-Lokal mit JDK 21 und Gradle 8.14: `gradle build`
+Locally with JDK 21 and Gradle 9.2: `gradle build`
 
-## Bedienung
-- M öffnet die Karte (änderbar unter Optionen -> Steuerung).
-- Ziehen = verschieben, Mausrad = zoomen.
-- Auf Servern den Seed oder den Chunkbase-Link ins Feld einfügen.
-- Links: Struktur anzeigen (✔) und Wegpunkte (WP) getrennt schalten.
+## Controls
+- M opens the map (can be changed under Options -> Controls).
+- Drag to move, mouse wheel to zoom.
+- On servers, paste the seed or the Chunkbase link into the field.
+- Left panel: toggle showing a structure (✔) and its waypoints (WP) separately.
+- End: "End City" shows all cities; "with Ship" / "without Ship" filter them.
 
-## Grenzen
-- Positionen werden aus dem Seed berechnet; einzelne können abweichen (Biomprüfung ist vereinfacht).
-- Nicht enthalten: Festungen (Strongholds), Minenschächte, vergrabene Schätze.
-- Datapacks oder geänderte Struktur-Seeds auf Servern werden nicht erkannt.
+## Limitations
+- Positions are computed from the seed; some may be off (the biome check is simplified).
+- Not included: strongholds, mineshafts, buried treasure.
+- Datapacks or changed structure seeds on servers are not detected.
