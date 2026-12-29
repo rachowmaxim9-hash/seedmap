@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "seedmap",
+  "version": "1.0.0",
+  "name": "SeedMap",
+  "environment": "client",
+  "entrypoints": { "client": ["de.seedmap.SeedMapMod"] },
+  "depends": { "fabricloader": ">=0.17.0", "minecraft": ">=1.21.9 <=1.21.10", "fabric-api": "*", "java": ">=21" }
+}
